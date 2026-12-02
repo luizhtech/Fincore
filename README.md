@@ -1,10 +1,10 @@
-# FinCore 💰
+# FinCore 
 
 API REST para gerenciamento financeiro pessoal, desenvolvida com Java e Spring Boot.
 
 O FinCore é um projeto desenvolvido com o objetivo de praticar conceitos de desenvolvimento Back-end, construção de APIs REST, persistência de dados e organização de código.
 
-## 🚀 Tecnologias
+##  Tecnologias
 
 - Java
 - Spring Boot
@@ -13,7 +13,7 @@ O FinCore é um projeto desenvolvido com o objetivo de praticar conceitos de des
 - Maven
 - Bean Validation
 
-## 📌 Funcionalidades
+##  Funcionalidades
 
 - [x] Listar transações
 - [x] Cadastrar transações
@@ -24,7 +24,7 @@ O FinCore é um projeto desenvolvido com o objetivo de praticar conceitos de des
 - [x] Validar dados recebidos pela API
 - [x] Tratar erros de validação
 
-## 🏗️ Estrutura do projeto
+##  Estrutura do projeto
 
 ```text
 src/main/java/com/fincore/
@@ -82,7 +82,7 @@ No Windows PowerShell:
 
 A aplicação será iniciada localmente.
 
-## 🔗 Endpoints
+## Endpoints
 
 | Método | Endpoint | Descrição |
 |---|---|---|
@@ -91,7 +91,7 @@ A aplicação será iniciada localmente.
 | PUT | `/api/transactions/{id}` | Atualiza transação |
 | DELETE | `/api/transactions/{id}` | Exclui transação |
 
-## 📚 Objetivo
+##  Objetivo
 
 O FinCore é um projeto em evolução, desenvolvido como parte dos meus estudos em Java e desenvolvimento Back-end.
 
