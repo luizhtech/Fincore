@@ -3,10 +3,12 @@ package com.fincore.controller;
 
 import com.fincore.dto.TransactionRequestDTO;
 import com.fincore.dto.TransactionResponseDTO;
+import com.fincore.enums.TransactionType;
 import com.fincore.service.TransactionService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import java.math.BigDecimal;
 
 import java.util.List;
 
@@ -24,7 +26,19 @@ public class TransactionController {
     public List<TransactionResponseDTO> findAll() {
         return transactionService.findAll();
     }
+        
+    @GetMapping("/type")
+    public List<TransactionResponseDTO> findByType(
+            @RequestParam TransactionType type) {
 
+        return transactionService.findByType(type);
+    }
+    @GetMapping("/minimum")
+    public List<TransactionResponseDTO> findByMinimumAmount(
+            @RequestParam BigDecimal amount) {
+
+        return transactionService.findByMinimumAmount(amount);
+    }
     @GetMapping("/{id}")
     public TransactionResponseDTO findById(@PathVariable Long id) {
         return transactionService.findById(id);

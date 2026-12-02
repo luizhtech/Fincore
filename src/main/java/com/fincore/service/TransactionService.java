@@ -2,6 +2,7 @@
 package com.fincore.service;
 
 import com.fincore.entity.Transaction;
+import com.fincore.enums.TransactionType;
 import com.fincore.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
@@ -9,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.fincore.dto.TransactionRequestDTO;
 import com.fincore.dto.TransactionResponseDTO;
 import java.util.List;
+import java.math.BigDecimal;
 
 @Service
 public class TransactionService {
@@ -27,12 +29,25 @@ public class TransactionService {
 
     return toResponseDTO(savedTransaction);
 }
-
+        public List<TransactionResponseDTO> findByMinimumAmount(BigDecimal amount) {
+        return transactionRepository.findByAmountGreaterThanEqual(amount)     
+        .stream()
+        .map(this::toResponseDTO)
+        .toList();
+}
  public List<TransactionResponseDTO> findAll() {
     return transactionRepository.findAll()
             .stream()
             .map(this::toResponseDTO)
             .toList();
+           }
+
+           
+public List<TransactionResponseDTO> findByType(TransactionType type) {
+return transactionRepository.findByType(type)
+        .stream()
+        .map(this::toResponseDTO)
+        .toList();
 }
    public TransactionResponseDTO update(Long id, TransactionRequestDTO dto) {
 
