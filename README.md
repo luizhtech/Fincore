@@ -37,7 +37,7 @@ src/main/java/com/fincore/
 └── service/
 ```
 
-## ⚙️ Como executar
+##  Como executar
 
 ### Pré-requisitos
 
