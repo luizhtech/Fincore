@@ -1,15 +1,26 @@
-
 package com.fincore.controller;
 
 import com.fincore.dto.TransactionRequestDTO;
 import com.fincore.dto.TransactionResponseDTO;
+import com.fincore.dto.TransactionSummaryDTO;
 import com.fincore.enums.TransactionType;
 import com.fincore.service.TransactionService;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
-import java.math.BigDecimal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -23,22 +34,19 @@ public class TransactionController {
     }
 
     @GetMapping
-    public List<TransactionResponseDTO> findAll() {
-        return transactionService.findAll();
+    public List<TransactionResponseDTO> findAll(
+            @RequestParam(required = false) TransactionType type,
+            @RequestParam(required = false) BigDecimal minAmount,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        return transactionService.findAll(type, minAmount, startDate, endDate);
     }
-        
-    @GetMapping("/type")
-    public List<TransactionResponseDTO> findByType(
-            @RequestParam TransactionType type) {
 
-        return transactionService.findByType(type);
+    @GetMapping("/summary")
+    public TransactionSummaryDTO getSummary() {
+        return transactionService.getSummary();
     }
-    @GetMapping("/minimum")
-    public List<TransactionResponseDTO> findByMinimumAmount(
-            @RequestParam BigDecimal amount) {
 
-        return transactionService.findByMinimumAmount(amount);
-    }
     @GetMapping("/{id}")
     public TransactionResponseDTO findById(@PathVariable Long id) {
         return transactionService.findById(id);
@@ -46,15 +54,12 @@ public class TransactionController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TransactionResponseDTO create(
-            @Valid @RequestBody TransactionRequestDTO dto) {
-        return transactionService.save(dto);
+    public TransactionResponseDTO create(@Valid @RequestBody TransactionRequestDTO dto) {
+        return transactionService.create(dto);
     }
 
     @PutMapping("/{id}")
-    public TransactionResponseDTO update(
-            @PathVariable Long id,
-            @Valid @RequestBody TransactionRequestDTO dto) {
+    public TransactionResponseDTO update(@PathVariable Long id, @Valid @RequestBody TransactionRequestDTO dto) {
         return transactionService.update(id, dto);
     }
 
