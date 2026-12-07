@@ -1,37 +1,55 @@
 package com.fincore.entity;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-
 import com.fincore.enums.TransactionType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
+@Table(name = "transactions")
 public class Transaction {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "A descrição é obrigatória.")
+    @Column(nullable = false)
     private String description;
 
-    @NotNull(message = "O valor é obrigatório.")
-    @Positive(message = "O valor deve ser maior que zero.")
+    @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal amount;
 
-    @NotNull(message = "O tipo da transação é obrigatório.")
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private TransactionType type;
 
-    @NotNull(message = "A data é obrigatória.")
+    @Column(name = "transaction_date", nullable = false)
     private LocalDate date;
 
-    public Transaction() {
+    protected Transaction() {
+        // Construtor exigido pelo JPA
+    }
+
+    public Transaction(String description, BigDecimal amount, TransactionType type, LocalDate date) {
+        this.description = description;
+        this.amount = amount;
+        this.type = type;
+        this.date = date;
+    }
+
+    public void update(String description, BigDecimal amount, TransactionType type, LocalDate date) {
+        this.description = description;
+        this.amount = amount;
+        this.type = type;
+        this.date = date;
     }
 
     public Long getId() {
@@ -42,31 +60,15 @@ public class Transaction {
         return description;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
     public BigDecimal getAmount() {
         return amount;
-    }
-
-    public void setAmount(BigDecimal amount) {
-        this.amount = amount;
     }
 
     public TransactionType getType() {
         return type;
     }
 
-    public void setType(TransactionType type) {
-        this.type = type;
-    }
-
     public LocalDate getDate() {
         return date;
-    }
-
-    public void setDate(LocalDate date) {
-        this.date = date;
     }
 }
