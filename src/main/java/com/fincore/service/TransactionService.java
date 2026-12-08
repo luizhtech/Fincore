@@ -11,97 +11,122 @@ import com.fincore.dto.TransactionRequestDTO;
 import com.fincore.dto.TransactionResponseDTO;
 import java.util.List;
 import java.math.BigDecimal;
+import com.fincore.dto.FinancialSummaryDTO;
 
 @Service
 public class TransactionService {
 
-    private final TransactionRepository transactionRepository;
+        private final TransactionRepository transactionRepository;
 
-    public TransactionService(TransactionRepository transactionRepository) {
-        this.transactionRepository = transactionRepository;
-    }
+        public TransactionService(TransactionRepository transactionRepository) {
+                this.transactionRepository = transactionRepository;
+        }
 
-    public TransactionResponseDTO save(TransactionRequestDTO dto) {
+        public TransactionResponseDTO save(TransactionRequestDTO dto) {
 
-    Transaction transaction = toEntity(dto);
+                Transaction transaction = toEntity(dto);
 
-    Transaction savedTransaction = transactionRepository.save(transaction);
+                Transaction savedTransaction = transactionRepository.save(transaction);
 
-    return toResponseDTO(savedTransaction);
-}
+                return toResponseDTO(savedTransaction);
+        }
+
         public List<TransactionResponseDTO> findByMinimumAmount(BigDecimal amount) {
-        return transactionRepository.findByAmountGreaterThanEqual(amount)     
-        .stream()
-        .map(this::toResponseDTO)
-        .toList();
-}
- public List<TransactionResponseDTO> findAll() {
-    return transactionRepository.findAll()
-            .stream()
-            .map(this::toResponseDTO)
-            .toList();
-           }
+                return transactionRepository.findByAmountGreaterThanEqual(amount)
+                                .stream()
+                                .map(this::toResponseDTO)
+                                .toList();
+        }
 
-           
-public List<TransactionResponseDTO> findByType(TransactionType type) {
-return transactionRepository.findByType(type)
-        .stream()
-        .map(this::toResponseDTO)
-        .toList();
-}
-   public TransactionResponseDTO update(Long id, TransactionRequestDTO dto) {
+        public List<TransactionResponseDTO> findAll() {
+                return transactionRepository.findAll()
+                                .stream()
+                                .map(this::toResponseDTO)
+                                .toList();
+        }
 
-    Transaction existingTransaction = transactionRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Transação não encontrada."
-            ));
+        public List<TransactionResponseDTO> findByType(TransactionType type) {
+                return transactionRepository.findByType(type)
+                                .stream()
+                                .map(this::toResponseDTO)
+                                .toList();
+        }
 
-    existingTransaction.setDescription(dto.getDescription());
-    existingTransaction.setAmount(dto.getAmount());
-    existingTransaction.setType(dto.getType());
-    existingTransaction.setDate(dto.getDate());
+        public TransactionResponseDTO update(Long id, TransactionRequestDTO dto) {
 
-    Transaction updatedTransaction = transactionRepository.save(existingTransaction);
+                Transaction existingTransaction = transactionRepository.findById(id)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Transação não encontrada."));
 
-    return toResponseDTO(updatedTransaction);
-}
-public void delete(Long id) {
-    Transaction transaction = transactionRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Transação não encontrada."
-            ));
+                existingTransaction.setDescription(dto.getDescription());
+                existingTransaction.setAmount(dto.getAmount());
+                existingTransaction.setType(dto.getType());
+                existingTransaction.setDate(dto.getDate());
 
-    transactionRepository.delete(transaction);
-}
-public TransactionResponseDTO findById(Long id) {
+                Transaction updatedTransaction = transactionRepository.save(existingTransaction);
 
-    Transaction transaction = transactionRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Transação não encontrada."
-            ));
+                return toResponseDTO(updatedTransaction);
+        }
 
-    return toResponseDTO(transaction);
-}
-private Transaction toEntity(TransactionRequestDTO dto) {
-    Transaction transaction = new Transaction();
+        public void delete(Long id) {
+                Transaction transaction = transactionRepository.findById(id)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Transação não encontrada."));
 
-    transaction.setDescription(dto.getDescription());
-    transaction.setAmount(dto.getAmount());
-    transaction.setType(dto.getType());
-    transaction.setDate(dto.getDate());
+                transactionRepository.delete(transaction);
+        }
 
-    return transaction;
-}
-private TransactionResponseDTO toResponseDTO(Transaction transaction) {
-    return new TransactionResponseDTO(
-            transaction.getId(),
-            transaction.getDescription(),
-            transaction.getAmount(),
-            transaction.getType(),
-            transaction.getDate()
-    );
-}
+        public TransactionResponseDTO findById(Long id) {
+
+                Transaction transaction = transactionRepository.findById(id)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Transação não encontrada."));
+
+                return toResponseDTO(transaction);
+        }
+
+        private Transaction toEntity(TransactionRequestDTO dto) {
+                Transaction transaction = new Transaction();
+
+                transaction.setDescription(dto.getDescription());
+                transaction.setAmount(dto.getAmount());
+                transaction.setType(dto.getType());
+                transaction.setDate(dto.getDate());
+
+                return transaction;
+        }
+
+        private TransactionResponseDTO toResponseDTO(Transaction transaction) {
+                return new TransactionResponseDTO(
+                                transaction.getId(),
+                                transaction.getDescription(),
+                                transaction.getAmount(),
+                                transaction.getType(),
+                                transaction.getDate());
+
+        }
+
+        public FinancialSummaryDTO getFinancialSummary() {
+                List<Transaction> transactions = transactionRepository.findAll();
+
+                BigDecimal totalIncome = BigDecimal.ZERO;
+                BigDecimal totalExpense = BigDecimal.ZERO;
+               for (Transaction transaction : transactions) {
+                if (transaction.getType() == TransactionType.INCOME) {
+                        totalIncome = totalIncome.add(transaction.getAmount());
+                } else if (transaction.getType() == TransactionType.EXPENSE) {
+                        totalExpense = totalExpense.add(transaction.getAmount());
+                }
+                }
+
+                BigDecimal balance = totalIncome.subtract(totalExpense);
+                return new FinancialSummaryDTO(
+                        totalIncome,
+                        totalExpense,
+                        balance
+                );
+        }
 }

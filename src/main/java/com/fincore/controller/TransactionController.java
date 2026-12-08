@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
+import com.fincore.dto.FinancialSummaryDTO;
 
 import java.util.List;
 
@@ -63,4 +64,8 @@ public class TransactionController {
     public void delete(@PathVariable Long id) {
         transactionService.delete(id);
     }
+    @GetMapping("/summary")
+public FinancialSummaryDTO getFinancialSummary() {
+    return transactionService.getFinancialSummary();
+}
 }
