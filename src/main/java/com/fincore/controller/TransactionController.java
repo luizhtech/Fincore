@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import com.fincore.dto.FinancialSummaryDTO;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -27,6 +28,13 @@ public class TransactionController {
     public List<TransactionResponseDTO> findAll() {
         return transactionService.findAll();
     }
+
+    @GetMapping("/page")
+public Page<TransactionResponseDTO> getTransactionsPaginated(
+        @RequestParam int page,
+        @RequestParam int size) {
+return transactionService.getTransactionsPaginated(page, size);
+}
         
     @GetMapping("/type")
     public List<TransactionResponseDTO> findByType(

@@ -12,6 +12,11 @@ import com.fincore.dto.TransactionResponseDTO;
 import java.util.List;
 import java.math.BigDecimal;
 import com.fincore.dto.FinancialSummaryDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+
 
 @Service
 public class TransactionService {
@@ -44,6 +49,19 @@ public class TransactionService {
                                 .map(this::toResponseDTO)
                                 .toList();
         }
+
+public Page<TransactionResponseDTO> getTransactionsPaginated(
+        int page, int size) {
+
+    Sort sort = Sort.by("amount").descending();
+
+    PageRequest pageRequest = PageRequest.of(page, size, sort);
+
+    Page<Transaction> transactions =
+            transactionRepository.findAll(pageRequest);
+
+    return transactions.map(this::toResponseDTO);
+}
 
         public List<TransactionResponseDTO> findByType(TransactionType type) {
                 return transactionRepository.findByType(type)
@@ -128,5 +146,7 @@ public class TransactionService {
                         totalExpense,
                         balance
                 );
+                
         }
+        
 }
